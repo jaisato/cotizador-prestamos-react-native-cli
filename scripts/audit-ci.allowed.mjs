@@ -12,4 +12,22 @@
 //   The script reads those ranges from the lockfile; as soon as one dependent
 //   accepts the patched major, the build turns red until the lockfile picks it
 //   up and the entry goes.
-export const ALLOWED = new Map([]);
+export const ALLOWED = new Map([
+  [
+    'GHSA-c6wh-w8c3-cv3g',
+    {
+      package: 'glob',
+      patchOutOfReach: true,
+      reason:
+        'glob solo está corregido desde la 14.0.6, y sus cinco dependientes ' +
+        'del lockfile (@jest/reporters, jest-config y jest-runtime de Jest ' +
+        '29, test-exclude de babel-plugin-istanbul y rimraf de la caché de ' +
+        'ESLint 8) piden ^7, así que ninguna instalación puede llegar a la 14 ' +
+        '(rimraf 3 y test-exclude 6 usan la API de callbacks que glob quitó ' +
+        'en la 9). El fallo es que un patrón ignore absoluto no ignora nada ' +
+        'si root o cwd llevan llaves, y de ellos solo test-exclude pasa ' +
+        'ignore, en una función que Jest no llama. Se usa en los tests y en ' +
+        'el lint, y no forma parte del bundle de la app.',
+    },
+  ],
+]);

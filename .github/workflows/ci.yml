@@ -47,7 +47,7 @@ jobs:
         run: npm run test:scripts
 
       # Fails on any advisory except those in scripts/audit-ci.allowed.mjs
-      # (none today), and on each of them as soon as it has a patch
+      # (one today, for glob), and on each of them as soon as it has a patch
       # that an install can reach, which the script checks against the GitHub
       # Advisory Database (with the token), the npm registry and the lockfile.
       # The reasons are in that file and the README.
@@ -83,8 +83,9 @@ jobs:
       - uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
         with:
           fail-on-severity: low
-          # No allow-ghsas: its list is that of npm run audit:ci
-          # (scripts/audit-ci.allowed.mjs and the README), empty today.
+          # The same exceptions as npm run audit:ci: see
+          # scripts/audit-ci.allowed.mjs and the README.
+          allow-ghsas: GHSA-c6wh-w8c3-cv3g
 
   android:
     runs-on: ubuntu-latest

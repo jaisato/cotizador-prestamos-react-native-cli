@@ -294,24 +294,13 @@ Cambios de comportamiento:
 
 `npm run audit:ci` (`scripts/audit-ci.mjs`) ejecuta `npm audit` y falla con
 cualquier aviso salvo los que lista `scripts/audit-ci.allowed.mjs`, cada uno
-atado a un único paquete y con su motivo. Hoy es una, en dependencias de
-desarrollo que no entran en el bundle de la app:
-
-- [GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)
-  (media), un patrón `ignore` absoluto que `glob` deja de aplicar cuando la
-  ruta de `root` o `cwd` lleva llaves. Afecta a todo `glob` hasta la 14.0.5
-  y solo está corregido desde la 14.0.6, un major que ninguno de sus cinco
-  dependientes del lockfile admite: `@jest/reporters`, `jest-config` y
-  `jest-runtime` (Jest 29), `test-exclude` (de `babel-plugin-istanbul`) y
-  `rimraf` (de la caché de ESLint 8) piden `^7`. Tampoco cabe un
-  `overrides`: `rimraf` 3 y `test-exclude` 6 usan la API de callbacks, que
-  `glob` quitó en la 9. De los cinco, solo `test-exclude` pasa `ignore`, y
-  en una función (la de `nyc --all`) que Jest no llama. Es una excepción
-  `patchOutOfReach`; sobra cuando Jest y ESLint dejen `glob` 7.
-
-La anterior, la de `deepmerge` 4.3.1
-([GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4)),
-se quitó cuando GitHub retiró el aviso, el 16-nov-2026.
+atado a un único paquete y con su motivo. Hoy no hay ninguna: la lista está
+vacía. La última, la de `glob` 7
+([GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)),
+se quitó cuando el aviso dejó de cubrir `glob` 7: GitHub lo limita ahora a
+`>= 14.0.0, < 14.0.6`, y `npm audit` ya no lo reporta. La de `deepmerge`
+4.3.1 ([GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4))
+se había quitado cuando GitHub retiró ese aviso, el 16-nov-2026.
 
 Las excepciones caducan solas, y el script lo comprueba en cada ejecución:
 
@@ -323,9 +312,10 @@ Las excepciones caducan solas, y el script lo comprueba en cada ejecución:
 - Una `patchOutOfReach` vale mientras ningún dependiente de
   `package-lock.json` pueda resolver al major corregido: el script lee sus
   rangos del lockfile, y uno que no entiende cuenta como que lo alcanza. En
-  cuanto alguno admita ese major, falla. Es el caso de la de `glob`; la de
-  `minimatch` se quitó al subirlo con un `overrides`, que a su vez sobró
-  cuando `typescript-estree` pasó a pedir la 11 (ver abajo).
+  cuanto alguno admita ese major, falla. Hoy no hay ninguna: la de `glob`
+  se quitó cuando el aviso dejó de cubrir la 7, y la de `minimatch` se
+  quitó al subirlo con un `overrides`, que a su vez sobró cuando
+  `typescript-estree` pasó a pedir la 11 (ver abajo).
 - Si no puede comprobarlo (ni GitHub ni npm responden, no hay lockfile o
   nadie declara el paquete), o no entiende la salida de `npm audit`, sale con
   código 2, nunca como un informe limpio.
@@ -334,7 +324,8 @@ Las excepciones caducan solas, y el script lo comprueba en cada ejecución:
 - Si un aviso deja de aparecer, el script avisa para borrar la excepción.
 - `npm run test:scripts` lo prueba todo con un `npm` y un `gh` falsos.
 - El job `dependency-review` del CI lleva las mismas excepciones en
-  `allow-ghsas`, para el grafo de dependencias de GitHub.
+  `allow-ghsas`, para el grafo de dependencias de GitHub. Hoy no lo declara,
+  porque no hay ninguna.
 
 Fuera de estas excepciones hay un `overrides`:
 
